@@ -1,0 +1,55 @@
+"""Menu item classes for Hawker Stall Ready Hub."""
+
+from abc import ABC, abstractmethod
+from exceptions import InvalidPriceError
+
+
+class MenuItem(ABC):
+    """Abstract base class for anything a stall sells."""
+    total_items = 0
+
+    def __init__(self, item_id, item_name, price, description=""):
+        self.item_id = item_id
+        self.item_name = item_name
+        self.description = description
+        self.available = True
+        self.price = price
+        MenuItem.total_items += 1
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        self._price = MenuItem.validate_price(value)
+
+    @staticmethod
+    def validate_price(value):
+        if not isinstance(value, (int, float)) or value <= 0:
+            raise InvalidPriceError("Price must be positive.")
+        return float(value)
+
+    @classmethod
+    def get_total_items(cls):
+        return cls.total_items
+
+    def check_availability(self):
+        return self.available
+
+    def update_price(self, new_price):
+        self.price = new_price
+
+    def update_availability(self, status):
+        self.available = bool(status)
+
+    @abstractmethod
+    def display_item(self):
+        ...
+
+    @abstractmethod
+    def prepare(self):
+        ...
+
+    def __str__(self):
+        return f"{self.item_name} (RM{self.price:.2f})"
